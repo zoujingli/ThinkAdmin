@@ -761,12 +761,12 @@ $(function () {
             // 关联搜索表单
             let sform, search = params.search || table.dataset.targetSearch || 'form[data-table-id="' + table.id + '"] [data-form-export]';
             if (search) (sform = $body.find(search)).map(function () {
-                $(this).attr('data-table-id', table.id);
+                if (!$(this).attr('data-table-id')) $(this).attr('data-table-id', table.id);
             });
             // 关联绑定选择项
             let checked = params.checked || table.dataset.targetChecked;
             if (checked) $body.find(checked).map(function () {
-                $(this).attr('data-table-id', table.id);
+                if (!$(this).attr('data-table-id')) $(this).attr('data-table-id', table.id);
             });
             // 实例并绑定事件
             $table.data('this', layui.table.render(bindData(option)));
