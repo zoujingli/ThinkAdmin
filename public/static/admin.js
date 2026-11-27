@@ -616,13 +616,15 @@ $(function () {
             if (this.dataset.inited) return; else this.dataset.inited = 'true';
             let $bt = $('<div class="uploadimage"><span><a data-file="mul" class="layui-icon layui-icon-upload-drag"></a></span><span data-file="images"></span></div>');
             let ims = this.value ? this.value.split('|') : [], $in = $(this).after($bt);
-            copyUploadAttrs($in, $bt.find('[data-file]'), {
+            let $file = $bt.find('[data-file]').data('limit-input', this);
+            copyUploadAttrs($in, $file, {
                 'path': '', 'size': 0, 'type': 'gif,png,jpg,jpeg', 'max-width': 0, 'max-height': 0,
-                'cut-width': 0, 'cut-height': 0, 'uptype': '', 'safe': 0, 'hload': 0, 'quality': '1.0',
+                'cut-width': 0, 'cut-height': 0, 'uptype': '', 'safe': 0, 'hload': 0, 'quality': '1.0', 'limit': 0,
             }).on('push', function (evt, src) {
-                ims.push(src), $in.val(ims.join('|')).trigger('change'), showImageContainer([src]);
+                ims.push(src), $in.val(ims.join('|')).trigger('change'), showImageContainer([src]), updateUploadButton();
             }) && (ims.length > 0 && showImageContainer(ims));
             initUploadFiles($bt, true);
+            updateUploadButton();
 
             function showImageContainer(srcs) {
                 $(srcs).each(function (idx, src, $img) {
@@ -634,9 +636,14 @@ $(function () {
                         ims = [], $bt.prevAll('.uploadimage').map(function () {
                             ims.push($(this).attr('data-tips-image'));
                         });
-                        ims.reverse(), $in.val(ims.join('|')).trigger('change');
+                        ims.reverse(), $in.val(ims.join('|')).trigger('change'), updateUploadButton();
                     }), $bt.before($img);
                 });
+            }
+
+            function updateUploadButton() {
+                let limit = parseInt(readUploadAttr($in, 'limit', 0)) || 0;
+                $file.toggleClass('layui-hide', limit > 0 && ims.filter(Boolean).length >= limit);
             }
         });
     };
