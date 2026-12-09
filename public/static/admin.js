@@ -621,6 +621,10 @@ $(function () {
                 'path': '', 'size': 0, 'type': 'gif,png,jpg,jpeg', 'max-width': 0, 'max-height': 0,
                 'cut-width': 0, 'cut-height': 0, 'uptype': '', 'safe': 0, 'hload': 0, 'quality': '1.0', 'limit': 0,
             }).on('push', function (evt, src) {
+                if (this.dataset.file === 'images') {
+                    let pending = parseInt($file.filter('[data-file="mul"]').data('limit-pending')) || 0;
+                    if (limitReached(pending)) return $.msg.tips('已达到可选图片数量上限');
+                }
                 ims.push(src), $in.val(ims.join('|')).trigger('change'), showImageContainer([src]), updateUploadButton();
             }) && (ims.length > 0 && showImageContainer(ims));
             initUploadFiles($bt, true);
@@ -642,8 +646,12 @@ $(function () {
             }
 
             function updateUploadButton() {
+                $file.toggleClass('layui-hide', limitReached(0));
+            }
+
+            function limitReached(pending) {
                 let limit = parseInt(readUploadAttr($in, 'limit', 0)) || 0;
-                $file.toggleClass('layui-hide', limit > 0 && ims.filter(Boolean).length >= limit);
+                return limit > 0 && ims.filter(Boolean).length + pending >= limit;
             }
         });
     };
