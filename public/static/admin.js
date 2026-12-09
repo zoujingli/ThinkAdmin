@@ -921,6 +921,7 @@ $(function () {
 
     /*! 注册 data-file 事件行为 */
     $.base.onEvent('click', '[data-file]', function () {
+        if (this.dataset.initing && this.dataset.uploadClickPending) return false;
         this.id = this.dataset.id = this.id || (function (date) {
             return (date + Math.random()).replace('0.', '');
         })(layui.util.toDateString(Date.now(), 'yyyyMMddHHmmss-'));
@@ -934,7 +935,10 @@ $(function () {
             return $.form.modal(tapiRoot + '/api.upload/image', this.dataset, '图片选择器')
         }
         // 其他文件上传处理
-        this.dataset.inited || $(this).uploadFile(undefined, function () {
+        if (this.dataset.inited) return;
+        this.dataset.uploadClickPending = 'true';
+        $(this).uploadFile(undefined, function () {
+            delete this.dataset.uploadClickPending;
             $(this).trigger('upload.start');
             $(this).triggerHandler('click.lay_upload_start');
         });
