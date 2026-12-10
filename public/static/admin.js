@@ -969,6 +969,14 @@ $(function () {
         });
     });
 
+    /*! 注册表格复选框整格点击事件，Layui 只在 16px 的复选框上绑定点击，点单元格空白处无反应，这里把点击转发给复选框 */
+    $.base.onEvent('click', '.layui-table-view .layui-table-cell', function (event) {
+        let cell = $(this);
+        if (!cell.children('input[name="layTableCheckbox"]').length) return;
+        if ($(event.target).closest('.layui-form-checkbox').length) return;
+        cell.find('.layui-form-checkbox').trigger('click');
+    });
+
     /*! 表单元素失去焦点时数字 */
     $.base.onEvent('blur', '[data-blur-number]', function () {
         let set = this.dataset, value = parseFloat(this.value) || 0;
